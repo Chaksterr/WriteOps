@@ -51,32 +51,9 @@ passes offline evaluation and a human approves it.
 
 ## Architecture
 
-```mermaid
-flowchart LR
-    gdelt["GDELT<br/>RSS + API"] --> ing["Ingestors"]
-    ing --> kafka[("Kafka<br/>+ Schema Registry")]
-    app["Next.js + FastAPI"] <--> kafka
-    kafka --> flink["Flink"]
-    flink --> lake[("MinIO + Iceberg<br/>bronze / silver / gold")]
-    lake --> spark["Spark batch"]
-    airflow["Airflow DAGs"] -.->|schedules| spark
-    kafka --> agent["LangGraph agent<br/>RAG on Qdrant"]
-    agent --> app
-    agent --> langfuse["Langfuse traces"]
-    lake --> eval["Evaluation<br/>DeepEval / Ragas"]
-    eval --> registry["Prompt registry<br/>human approval"]
-    registry -->|promoted| agent
-    lake --> mlflow["MLflow<br/>correction classifier"]
-
-    classDef data fill:#c7d2fe,stroke:#4f46e5,color:#1b1b1b
-    classDef appc fill:#fde68a,stroke:#d97706,color:#1b1b1b
-    classDef llm fill:#99f6e4,stroke:#0d9488,color:#1b1b1b
-    classDef ml fill:#bae6fd,stroke:#0284c7,color:#1b1b1b
-    class ing,kafka,flink,lake,spark,airflow data
-    class app,agent appc
-    class langfuse,eval,registry llm
-    class mlflow ml
-```
+<p align="center">
+  <img src="assets/architecture.gif" alt="Animated diagram, How WriteOps Learns from Journalists&#x27; Edits: Four layers, one loop: news in, a draft out, and every correction tested before it improves the agent." width="900">
+</p>
 
 Streaming gives freshness. Batch gives completeness and reproducibility. The
 Iceberg lakehouse is where the two meet. All services share one event
